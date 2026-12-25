@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة صاصا | طريقك للتفوق في الثانوية العامة</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              indigo: '#3730a3',
+              primary: '#4f46e5',
+              emerald: '#10b981',
+              amber: '#f59e0b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { font-family: 'Cairo', 'Tajawal', sans-serif; }
+    body { background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+    .page-view { display: none; animation: fadeIn 0.25s ease-out; }
+    .page-view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes watermarkFloat {
+      0% { top: 12%; right: 8%; }
+      25% { top: 68%; right: 52%; }
+      50% { top: 28%; right: 62%; }
+      75% { top: 72%; right: 14%; }
+      100% { top: 12%; right: 8%; }
+    }
+    .watermark-moving {
+      animation: watermarkFloat 20s infinite linear;
+      pointer-events: none;
+      user-select: none;
+    }
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+    .accordion-item.open .accordion-content { max-height: 1200px; }
+    .accordion-item.open .accordion-chevron { transform: rotate(180deg); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast Notifications Container -->
+  <div id="toast-container" class="fixed top-5 left-5 z-50 flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Supabase Quick Setup Banner -->
+  <div id="supabase-banner" class="bg-amber-50 border-b border-amber-200 text-amber-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2 font-bold">
+        <span id="sb-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+        <span id="sb-status-text">وضع العرض المحلي (Local Demo) — الصق Project URL من Supabase لتفعيل الربط السحابي المباشر:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="banner-sb-url" type="url" placeholder="https://YOUR-PROJECT-REF.supabase.co" class="bg-white border border-amber-300 focus:border-indigo-500 rounded-lg px-3 py-1.5 text-xs font-mono w-full sm:w-64 outline-none" dir="ltr" />
+        <button onclick="saveSupabaseFromBanner()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3.5 py-1.5 rounded-lg transition">حفظ وربط</button>
+        <button onclick="openSupabaseModal()" class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold px-3 py-1.5 rounded-lg transition">إعدادات Supabase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase Settings Modal -->
+  <div id="supabase-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-gradient-to-l from-emerald-800 to-indigo-800 p-6 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-black flex items-center gap-2"><i class="fa-solid fa-database"></i> إعدادات Supabase</h3>
+          <p class="text-emerald-100 text-xs mt-0.5">اربط منصة صاصا بمشروعك على Supabase بدون بطاقة بنكية</p>
+        </div>
+        <button onclick="closeSupabaseModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
+          <div class="font-black text-indigo-900">خطوات الربط السريع:</div>
+          <div>1. افتح لوحة مشروعك في Supabase ثم اذهب إلى <b>Project Settings → API</b>.</div>
+          <div>2. انسخ <b>Project URL</b> والصقه بالأسفل.</div>
+          <div>3. المفتاح العام (Publishable Key) مُثبّت بالفعل، ثم اضغط <b>حفظ واختبار الاتصال</b>.</div>
+          <div>4. انسخ سكربت SQL من لوحة الأدمن وشغّله في <b>SQL Editor</b> لإنشاء الجداول.</div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Supabase Project URL</label>
+          <input id="modal-sb-url" type="url" placeholder="https://YOUR-PROJECT-REF.supabase.co" class="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm font-mono outline-none" dir="ltr" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Publishable / Anon Key</label>
+          <input id="modal-sb-key" type="text" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-mono text-slate-700 outline-none" dir="ltr" />
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="saveSupabaseFromModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition">
+            <i class="fa-solid fa-plug ml-1"></i> حفظ واختبار الاتصال
+          </button>
+          <button onclick="copyText(SUPABASE_SQL_SCHEMA, 'تم نسخ سكربت SQL بنجاح!')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-4 py-3 rounded-xl text-sm transition">
+            <i class="fa-solid fa-code ml-1"></i> نسخ SQL
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Signup) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-gradient-to-l from-indigo-800 to-indigo-600 p-6 text-white flex items-center justify-between">
+        <div>
+          <h3 id="auth-modal-title" class="text-xl font-black">تسجيل الدخول</h3>
+          <p class="text-indigo-100 text-xs mt-0.5">ادخل بحسابك للوصول لكورساتك ودرجاتك</p>
+        </div>
+        <button onclick="closeAuthModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex bg-slate-100 p-1 rounded-xl">
+          <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition">دخول</button>
+          <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 transition">حساب جديد</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div id="auth-name-wrap" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">الاسم الكامل</label>
+            <input id="auth-name" type="text" placeholder="مثال: أحمد محمد" class="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
+            <input id="auth-email" type="email" required placeholder="student@example.com" class="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm outline-none" dir="ltr" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+            <input id="auth-password" type="password" required minlength="6" placeholder="••••••" class="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-2.5 text-sm outline-none" dir="ltr" />
+          </div>
+          <button id="auth-submit-btn" type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-md transition">
+            تسجيل الدخول
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces native confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h4 id="confirm-title" class="text-lg font-black text-slate-900">تأكيد الحذف</h4>
+      <p id="confirm-message" class="text-sm text-slate-500">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+      <div class="flex gap-3 pt-2">
+        <button id="confirm-cancel-btn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">إلغاء</button>
+        <button id="confirm-ok-btn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+          <div class="text-right">
+            <div class="text-xl font-black text-indigo-900 leading-none">صاصا</div>
+            <div class="text-[11px] font-bold text-emerald-600 leading-tight">منصة الثانوية العامة</div>
+          </div>
+        </button>
+
+        <!-- Desktop Nav -->
+        <nav class="hidden md:flex items-center gap-1">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-house"></i> الرئيسية
+          </button>
+          <button onclick="navigateTo('courses')" data-nav="courses" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-book-open"></i> الكورسات
+          </button>
+          <button onclick="navigateTo('quiz')" data-nav="quiz" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-file-pen"></i> الامتحانات
+          </button>
+          <button onclick="navigateTo('codes')" data-nav="codes" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-key"></i> تفعيل كود
+          </button>
+          <button onclick="navigateTo('profile')" data-nav="profile" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2">
+            <i class="fa-solid fa-user-graduate"></i> حسابي
+          </button>
+          <button onclick="navigateTo('admin')" data-nav="admin" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-amber-700 hover:bg-amber-50">
+            <i class="fa-solid fa-shield-halved"></i> لوحة الأدمن
+          </button>
+        </nav>
+
+        <!-- Auth Actions -->
+        <div class="flex items-center gap-2">
+          <button id="header-login-btn" onclick="openAuthModal('login')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
+            <i class="fa-solid fa-right-to-bracket ml-1"></i> دخول
+          </button>
+          <div id="header-user-menu" class="hidden items-center gap-2">
+            <span id="header-user-name" class="hidden sm:inline text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl"></span>
+            <button onclick="handleLogout()" title="تسجيل الخروج" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center transition">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-10">
+
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="page-view active">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-900 via-indigo-800 to-emerald-800 text-white shadow-xl mb-8">
+        <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-emerald-400/20 blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-72 h-72 rounded-full bg-indigo-400/20 blur-3xl"></div>
+        <div class="relative p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-300 border border-white/20">
+              <i class="fa-solid fa-sparkles"></i> ثانوية عامة • نظام حديث • Supabase
+            </span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+              مع منصة <span class="text-emerald-300">صاصا</span>...<br />طريقك للدرجة النهائية بقى أسهل!
+            </h1>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed max-w-2xl">
+              شرح مبسّط لجميع الوحدات، مشغّل فيديو محمي بعلامة مائية، امتحانات إلكترونية بتصحيح فوري، وتفعيل أكواد الحصص مباشرة.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button onclick="navigateTo('courses')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-play"></i> تصفح الكورسات
+              </button>
+              <button onclick="navigateTo('codes')" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold px-6 py-3 rounded-xl backdrop-blur-sm transition flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-key"></i> تفعيل كود حصة
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-4">
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5">
+              <div class="text-3xl font-black text-emerald-300" id="stat-home-courses">0</div>
+              <div class="text-xs font-bold text-indigo-100 mt-1">كورس متاح</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5">
+              <div class="text-3xl font-black text-amber-300" id="stat-home-quizzes">0</div>
+              <div class="text-xs font-bold text-indigo-100 mt-1">سؤال بالبنك</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 col-span-2 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-black">تحكم كامل عبر لوحة الأدمن</div>
+                <div class="text-xs text-indigo-200 mt-0.5">أضف الكورسات، الدروس، الأكواد، وانسخ SQL</div>
+              </div>
+              <button onclick="navigateTo('admin')" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-xl transition">فتح</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Courses Grid -->
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">أحدث الكورسات المتاحة</h2>
+          <p class="text-sm text-slate-500">اختر الكورس المناسب ليك أو فعّله بكود الشحن</p>
+        </div>
+        <button onclick="navigateTo('courses')" class="text-indigo-600 hover:text-indigo-800 text-sm font-bold">عرض الكل <i class="fa-solid fa-arrow-left text-xs mr-1"></i></button>
+      </div>
+      <div id="home-courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ==================== 2. COURSES & LESSON PLAYER ==================== -->
+    <section id="view-courses" class="page-view">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">الكورسات والدروس</h2>
+          <p class="text-sm text-slate-500">شاهد الحصص بجودة عالية وحمّل المذكرات وتابع تقدمك</p>
+        </div>
+        <div id="courses-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="courses-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center">
+        <i class="fa-solid fa-book-open text-4xl text-slate-300 mb-3"></i>
+        <h3 class="text-lg font-black text-slate-800">لا توجد كورسات مضافة بعد</h3>
+        <p class="text-sm text-slate-500 mt-1 mb-4">يمكنك إضافة كورسات جديدة أو تحميل بيانات تجريبية من لوحة الأدمن.</p>
+        <button onclick="navigateTo('admin')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">الذهاب للوحة الأدمن</button>
+      </div>
+
+      <div id="courses-player-layout" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 space-y-5">
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="relative bg-slate-900 aspect-video flex items-center justify-center overflow-hidden">
+              <div id="player-watermark" class="watermark-moving absolute z-20 bg-black/40 border border-white/15 text-white/70 px-3 py-1 rounded-lg text-xs font-bold">
+                طالب منصة صاصا
+              </div>
+              <div id="video-embed-wrap" class="w-full h-full flex items-center justify-center">
+                <div class="text-center text-white/80 p-6">
+                  <i class="fa-solid fa-circle-play text-5xl text-emerald-400 mb-3"></i>
+                  <p class="font-bold">اختر درساً من القائمة لبدء المشاهدة</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+                <div>
+                  <span id="lesson-unit-badge" class="inline-block bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full mb-2">الوحدة</span>
+                  <h3 id="lesson-title-display" class="text-xl font-black text-slate-900">عنوان الدرس</h3>
+                </div>
+                <button id="mark-complete-btn" onclick="toggleCurrentLessonComplete()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white transition">
+                  <i class="fa-regular fa-circle-check"></i> تحديد كمكتمل
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button id="lesson-pdf-btn" onclick="simulatePdfDownload()" class="hidden inline-flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                  <i class="fa-solid fa-file-pdf"></i> تحميل ملزمة الشرح (PDF)
+                </button>
+                <button onclick="navigateTo('quiz')" class="inline-flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                  <i class="fa-solid fa-file-pen"></i> حل الامتحان التفاعلي
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-black text-slate-900">محتوى الكورس</h4>
+            <span id="course-progress-badge" class="text-xs font-bold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">0% مكتمل</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+            <div id="course-progress-bar" class="bg-emerald-500 h-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div id="units-accordion" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="page-view">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900">الامتحان التفاعلي (نحو وأدب)</h2>
+            <p class="text-sm text-slate-500">اختبر مستواك واحصل على النتيجة والتفسير فوراً</p>
+          </div>
+          <span id="quiz-progress-label" class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2 rounded-xl text-sm font-bold">سؤال 0 من 0</span>
+        </div>
+
+        <div id="quiz-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 p-10 text-center">
+          <i class="fa-solid fa-file-circle-question text-4xl text-slate-300 mb-3"></i>
+          <h3 class="text-lg font-black text-slate-800">لا توجد أسئلة مضافة بعد</h3>
+          <p class="text-sm text-slate-500 mt-1 mb-4">أضف أسئلة من لوحة تحكم الأدمن لتظهر هنا للطلاب.</p>
+          <button onclick="navigateTo('admin')" class="bg-indigo-600 text-white font-bold px-5 py-2.5 rounded-xl text-sm">فتح لوحة الأدمن</button>
+        </div>
+
+        <div id="quiz-active-card" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <div id="quiz-dots" class="flex flex-wrap gap-2 mb-6"></div>
+          <h3 id="quiz-question-text" class="text-lg sm:text-xl font-black text-slate-900 mb-6 leading-relaxed"></h3>
+          <div id="quiz-options-container" class="space-y-3 mb-8"></div>
+          <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+            <button id="quiz-prev-btn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40">السابق</button>
+            <div class="flex gap-2">
+              <button id="quiz-next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white">التالي</button>
+              <button id="quiz-submit-btn" onclick="submitQuiz()" class="hidden px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md">تسليم الامتحان</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-result-card" class="hidden space-y-6">
+          <div class="bg-gradient-to-l from-indigo-900 to-emerald-800 text-white rounded-3xl p-8 text-center shadow-lg">
+            <div class="text-4xl text-amber-300 mb-3"><i class="fa-solid fa-award"></i></div>
+            <h3 class="text-2xl font-black mb-2" id="result-title">نتيجتك</h3>
+            <div class="inline-flex items-baseline gap-2 bg-white/15 px-8 py-4 rounded-2xl border border-white/20 my-4">
+              <span id="result-score" class="text-4xl font-black text-amber-300">0</span>
+              <span class="text-xl">/</span>
+              <span id="result-total" class="text-2xl font-bold">0</span>
+            </div>
+            <div>
+              <button onclick="restartQuiz()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-2.5 rounded-xl transition">إعادة المحاولة</button>
+            </div>
+          </div>
+          <div id="quiz-review-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. CODE ACTIVATION VIEW ==================== -->
+    <section id="view-codes" class="page-view">
+      <div class="max-w-xl mx-auto space-y-6">
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto mb-3">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <h2 class="text-2xl font-black text-slate-900">تفعيل كود الكورس</h2>
+          <p class="text-sm text-slate-500 mt-1">أدخل كود التفعيل الموجود لديك لفتح الكورس فوراً في حسابك</p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2 text-xs">
+            <button onclick="document.getElementById('redeem-code-input').value='SASA-2027'" class="bg-indigo-50 text-indigo-700 font-mono font-bold px-3 py-1 rounded-lg border border-indigo-200">SASA-2027</button>
+            <button onclick="document.getElementById('redeem-code-input').value='ARABIC-100'" class="bg-emerald-50 text-emerald-700 font-mono font-bold px-3 py-1 rounded-lg border border-emerald-200">ARABIC-100</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4">
+          <label class="block text-sm font-bold text-slate-700">أدخل الكود</label>
+          <input id="redeem-code-input" type="text" placeholder="SASA-2027" class="w-full bg-slate-50 border border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-3.5 text-center text-base font-black uppercase tracking-widest outline-none" dir="ltr" />
+          <button onclick="redeemActivationCode()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-md transition">
+            <i class="fa-solid fa-unlock-keyhole ml-1"></i> تفعيل الكود الآن
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. STUDENT PROFILE ==================== -->
+    <section id="view-profile" class="page-view">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-600 text-white flex items-center justify-center text-2xl font-black">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <h2 id="profile-name" class="text-xl font-black text-slate-900">طالب منصة صاصا</h2>
+            <p id="profile-email" class="text-sm text-slate-500">سجّل دخولك لحفظ تقدمك سحابياً</p>
+          </div>
+        </div>
+        <span id="profile-role-badge" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full">طالب</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">الكورسات المفعّلة</div>
+          <div id="profile-unlocked-count" class="text-3xl font-black text-indigo-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">الدروس المكتملة</div>
+          <div id="profile-completed-count" class="text-3xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">الامتحانات المحلولة</div>
+          <div id="profile-quiz-count" class="text-3xl font-black text-amber-500 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6">
+          <h3 class="font-black text-slate-900 mb-4">كورساتك المفعّلة</h3>
+          <div id="profile-unlocked-list" class="space-y-3"></div>
+        </div>
+        <div class="bg-white rounded-3xl border border-slate-200 p-6">
+          <h3 class="font-black text-slate-900 mb-4">سجل الامتحانات</h3>
+          <div id="profile-quiz-history" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ADMIN CONTROL PANEL ==================== -->
+    <section id="view-admin" class="page-view">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-amber-500"></i> لوحة تحكم الأدمن
+          </h2>
+          <p class="text-sm text-slate-500">إدارة الكورسات، الدروس، أكواد التفعيل، بنك الأسئلة، وسكربت SQL الخاص بـ Supabase</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="toggleAdminUnlock()" id="admin-unlock-btn" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-4 py-2.5 rounded-xl transition">
+            <i class="fa-solid fa-lock-open ml-1"></i> وضع الأدمن: مفعّل
+          </button>
+          <button onclick="seedSampleData()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> إضافة بيانات تجريبية
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">إجمالي الكورسات</div>
+          <div id="admin-stat-courses" class="text-2xl font-black text-indigo-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">أسئلة الامتحان</div>
+          <div id="admin-stat-quizzes" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">أكواد متاحة</div>
+          <div id="admin-stat-codes-avail" class="text-2xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <div class="text-xs font-bold text-slate-500">أكواد مستخدمة</div>
+          <div id="admin-stat-codes-used" class="text-2xl font-black text-slate-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button onclick="switchAdminTab('courses')" data-admintab="courses" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">الكورسات والدروس</button>
+        <button onclick="switchAdminTab('codes')" data-admintab="codes" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200">أكواد التفعيل</button>
+        <button onclick="switchAdminTab('quiz')" data-admintab="quiz" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200">بنك الأسئلة</button>
+        <button onclick="switchAdminTab('sql')" data-admintab="sql" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200">SQL Schema & RLS</button>
+      </div>
+
+      <!-- Tab: Courses & Lessons -->
+      <div id="admin-tab-courses" class="admin-tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-6">
+          <form onsubmit="adminAddCourse(event)" class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <h3 class="font-black text-slate-900">إضافة كورس جديد</h3>
+            <input id="adm-c-title" type="text" required placeholder="اسم الكورس (مثلاً: عربي تالتة ثانوي)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="adm-c-subject" type="text" required placeholder="المادة (عربي / بلاغة)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              <input id="adm-c-price" type="text" required placeholder="السعر (150 ج.م)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            </div>
+            <input id="adm-c-instructor" type="text" placeholder="اسم المدرس" value="أ/ صاصا" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            <input id="adm-c-thumb" type="url" placeholder="رابط صورة الكورس (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" dir="ltr" />
+            <textarea id="adm-c-desc" rows="2" placeholder="وصف مختصر للكورس" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm transition">حفظ الكورس</button>
+          </form>
+
+          <form onsubmit="adminAddLesson(event)" class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+            <h3 class="font-black text-slate-900">إضافة درس داخل كورس</h3>
+            <select id="adm-l-course" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select>
+            <input id="adm-l-unit" type="text" required placeholder="اسم الوحدة (مثلاً: الوحدة الأولى: النحو)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            <input id="adm-l-title" type="text" required placeholder="عنوان الدرس" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            <input id="adm-l-video" type="url" required placeholder="رابط الفيديو (YouTube / Vimeo / MP4)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" dir="ltr" />
+            <input id="adm-l-pdf" type="url" placeholder="رابط ملزمة PDF (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" dir="ltr" />
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">إضافة الدرس</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5">
+          <h3 class="font-black text-slate-900 mb-4">الكورسات والدروس الحالية</h3>
+          <div id="admin-courses-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Activation Codes -->
+      <div id="admin-tab-codes" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form onsubmit="adminGenerateCodes(event)" class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 space-y-4 h-fit">
+          <h3 class="font-black text-slate-900">توليد أكواد تفعيل جديدة</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اختر الكورس</label>
+            <select id="adm-code-course" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">عدد الأكواد</label>
+            <input id="adm-code-qty" type="number" min="1" max="20" value="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-sm transition">توليد وحفظ الأكواد</button>
+        </form>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-5">
+          <h3 class="font-black text-slate-900 mb-4">سجل الأكواد</h3>
+          <div id="admin-codes-list" class="space-y-2.5 max-h-[520px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Tab: Quiz Bank -->
+      <div id="admin-tab-quiz" class="admin-tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form onsubmit="adminAddQuestion(event)" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 space-y-3 h-fit">
+          <h3 class="font-black text-slate-900">إضافة سؤال جديد</h3>
+          <textarea id="adm-q-text" required rows="2" placeholder="نص السؤال..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+          <input id="adm-q-opt0" type="text" required placeholder="الاختيار الأول (أ)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none" />
+          <input id="adm-q-opt1" type="text" required placeholder="الاختيار الثاني (ب)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none" />
+          <input id="adm-q-opt2" type="text" required placeholder="الاختيار الثالث (ج)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none" />
+          <input id="adm-q-opt3" type="text" required placeholder="الاختيار الرابع (د)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none" />
+          <select id="adm-q-correct" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+            <option value="0">الإجابة الصحيحة: الاختيار الأول (أ)</option>
+            <option value="1">الإجابة الصحيحة: الاختيار الثاني (ب)</option>
+            <option value="2">الإجابة الصحيحة: الاختيار الثالث (ج)</option>
+            <option value="3">الإجابة الصحيحة: الاختيار الرابع (د)</option>
+          </select>
+          <textarea id="adm-q-exp" rows="2" placeholder="تفسير الإجابة (اختياري)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none"></textarea>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm transition">حفظ السؤال</button>
+        </form>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5">
+          <h3 class="font-black text-slate-900 mb-4">الأسئلة الحالية</h3>
+          <div id="admin-quiz-list" class="space-y-3 max-h-[520px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Tab: SQL Editor Script -->
+      <div id="admin-tab-sql" class="admin-tab-panel hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-black text-slate-900">سكربت إنشاء الجداول وسياسات الأمان (SQL Editor)</h3>
+            <p class="text-xs text-slate-500">انسخ الكود وشغّله مرة واحدة داخل Supabase → SQL Editor</p>
+          </div>
+          <button onclick="copyText(SUPABASE_SQL_SCHEMA, 'تم نسخ سكربت SQL بنجاح!')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-copy"></i> نسخ SQL
+          </button>
+        </div>
+        <pre id="sql-schema-code" class="bg-slate-900 text-emerald-300 text-xs font-mono p-5 rounded-2xl overflow-x-auto leading-relaxed" dir="ltr"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-1 py-2 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <button onclick="navigateTo('home')" data-nav="home" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold"><i class="fa-solid fa-house text-sm"></i><span>الرئيسية</span></button>
+    <button onclick="navigateTo('courses')" data-nav="courses" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold"><i class="fa-solid fa-book-open text-sm"></i><span>الكورسات</span></button>
+    <button onclick="navigateTo('quiz')" data-nav="quiz" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold"><i class="fa-solid fa-file-pen text-sm"></i><span>امتحان</span></button>
+    <button onclick="navigateTo('codes')" data-nav="codes" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold"><i class="fa-solid fa-key text-sm"></i><span>كود</span></button>
+    <button onclick="navigateTo('admin')" data-nav="admin" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold"><i class="fa-solid fa-shield-halved text-sm"></i><span>الأدمن</span></button>
+  </nav>
+
+  <!-- ==================== SUPABASE & APP LOGIC ==================== -->
+  <script>
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_n4sjEMqOFeVUZMP_KmkFuw_9ED5-y3F';
+    const DEFAULT_SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
+    const STORAGE_KEYS = {
+      url: 'sasa_supabase_url_v1',
+      demo: 'sasa_demo_db_v1',
+      adminUnlocked: 'sasa_admin_unlocked_v1'
+    };
+
+    const SUPABASE_SQL_SCHEMA = `-- Sasa Platform (منصة صاصا) Supabase Schema & RLS
+create extension if not exists "pgcrypto";
+
+create table if not exists public.courses (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  subject text not null default 'اللغة العربية',
+  instructor text not null default 'أ/ صاصا',
+  price text not null default '150 ج.م',
+  description text default '',
+  thumbnail text default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.lessons (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references public.courses(id) on delete cascade,
+  unit text not null default 'الوحدة الأولى',
+  title text not null,
+  video_url text not null,
+  pdf_url text default '',
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.activation_codes (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  course_id uuid not null references public.courses(id) on delete cascade,
+  used boolean not null default false,
+  used_by uuid references auth.users(id) on delete set null,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.quiz_questions (
+  id uuid primary key default gen_random_uuid(),
+  question text not null,
+  options jsonb not null,
+  correct int not null default 0,
+  explanation text default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text default '',
+  role text not null default 'student',
+  unlocked_courses jsonb not null default '[]'::jsonb,
+  completed_lessons jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.quiz_results (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade,
+  score int not null,
+  total int not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.courses enable row level security;
+alter table public.lessons enable row level security;
+alter table public.activation_codes enable row level security;
+alter table public.quiz_questions enable row level security;
+alter table public.profiles enable row level security;
+alter table public.quiz_results enable row level security;
+
+create policy "Public read courses" on public.courses for select using (true);
+create policy "Public read lessons" on public.lessons for select using (true);
+create policy "Public read quiz_questions" on public.quiz_questions for select using (true);
+create policy "Public read codes" on public.activation_codes for select using (true);
+
+create policy "Authenticated manage courses" on public.courses for all to authenticated using (true) with check (true);
+create policy "Authenticated manage lessons" on public.lessons for all to authenticated using (true) with check (true);
+create policy "Authenticated manage codes" on public.activation_codes for all to authenticated using (true) with check (true);
+create policy "Authenticated manage quiz" on public.quiz_questions for all to authenticated using (true) with check (true);
+
+create policy "Users own profile" on public.profiles for all to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+create policy "Users own quiz_results" on public.quiz_results for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+
+    document.getElementById('sql-schema-code').textContent = SUPABASE_SQL_SCHEMA;
+
+    // State
+    let supabaseClient = null;
+    let isSupabaseConnected = false;
+    let currentUser = null;
+    let adminUnlocked = localStorage.getItem(STORAGE_KEYS.adminUnlocked) !== 'false';
+    let authMode = 'login';
+
+    let courses = [];
+    let quizQuestions = [];
+    let activationCodes = [];
+    let userProfile = { unlockedCourses: [], completedLessons: [], quizHistory: [], role: 'student' };
+
+    let activeCourseId = null;
+    let activeLessonId = null;
+    let currentQuizIdx = 0;
+    let quizAnswers = [];
+
+    function getDefaultDemoData() {
+      const c1 = 'course-arabic-3sec';
+      const c2 = 'course-balagha-3sec';
+      return {
+        courses: [
+          {
+            id: c1,
+            title: 'اللغة العربية - تالتة ثانوي (المنهج كامل)',
+            subject: 'النحو والأدب',
+            instructor: 'أ/ صاصا',
+            price: '150 ج.م / شهرياً',
+            description: 'شرح تفصيلي لوحدات النحو والأدب مع تدريبات شاملة على النظام الحديث.',
+            thumbnail: '',
+            lessons: [
+              { id: 'l-1', unit: 'الوحدة الأولى: النحو', title: 'همزة القطع وألف الوصل', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pdfUrl: 'https://example.com/hamza.pdf' },
+              { id: 'l-2', unit: 'الوحدة الأولى: النحو', title: 'اللام الشمسية والقمرية والأسماء الخمسة', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pdfUrl: '' }
+            ]
+          },
+          {
+            id: c2,
+            title: 'البلاغة والتعبير - مراجعة نهائية',
+            subject: 'البلاغة',
+            instructor: 'أ/ صاصا',
+            price: '120 ج.م',
+            description: 'التشبيه والاستعارة والكناية والمجاز المرسل وتطبيقات الامتحانات.',
+            thumbnail: '',
+            lessons: [
+              { id: 'l-3', unit: 'الصور البيانية', title: 'الفرق بين الاستعارة المكنية والتصريحية', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pdfUrl: 'https://example.com/balagha.pdf' }
+            ]
+          }
+        ],
+        activationCodes: [
+          { id: 'code-1', code: 'SASA-2027', courseId: c1, used: false },
+          { id: 'code-2', code: 'ARABIC-100', courseId: c2, used: false }
+        ],
+        quizQuestions: [
+          {
+            id: 'q-1',
+            question: 'أي من الكلمات التالية تبدأ بهمزة قطع؟',
+            options: ['استخراج', 'إنسان', 'ابن', 'اثنان'],
+            correct: 1,
+            explanation: 'كلمة (إنسان) اسم غير مستثنى من الأسماء السماعية التسعة، لذا فهي همزة قطع.'
+          },
+          {
+            id: 'q-2',
+            question: 'في قول الشاعر: "شاكي السلاح"، ما نوع المشتق في كلمة (شاكي)؟',
+            options: ['اسم مفعول', 'صيغة مبالغة', 'اسم فاعل', 'اسم تفضيل'],
+            correct: 2,
+            explanation: 'شاكي اسم فاعل من الفعل الثلاثي (شكا) بمعنى حامل السلاح.'
+          },
+          {
+            id: 'q-3',
+            question: 'أي من الأساليب التالية يُعد أسلوباً إنشائياً طلبياً؟',
+            options: ['العلم نور العقل', 'ما أجمل الصدق', 'اجتهد في دروسك', 'نعم الخلق الوفاء'],
+            correct: 2,
+            explanation: '(اجتهد في دروسك) فعل أمر، وهو من أساليب الإنشاء الطلبي.'
+          }
+        ],
+        profile: {
+          unlockedCourses: [c1],
+          completedLessons: ['l-1'],
+          quizHistory: [{ score: 2, total: 3, date: 'اليوم' }]
+        }
+      };
+    }
+
+    function loadDemoDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.demo);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = getDefaultDemoData();
+      saveDemoDb(seed);
+      return seed;
+    }
+
+    function saveDemoDb(data) {
+      try { localStorage.setItem(STORAGE_KEYS.demo, JSON.stringify(data)); } catch (e) {}
+    }
+
+    // Toast & Confirm
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-indigo-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const finish = (val) => { modal.classList.add('hidden'); modal.classList.remove('flex'); resolve(val); };
+        document.getElementById('confirm-ok-btn').onclick = () => finish(true);
+        document.getElementById('confirm-cancel-btn').onclick = () => finish(false);
+      });
+    }
+
+    function copyText(txt, toastMsg = 'تم النسخ!') {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(toastMsg);
+    }
+
+    // Supabase Config & Connection
+    function getSavedSupabaseUrl() {
+      return localStorage.getItem(STORAGE_KEYS.url) || DEFAULT_SUPABASE_URL;
+    }
+
+    function isValidSupabaseUrl(url) {
+      return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test((url || '').trim());
+    }
+
+    function syncSupabaseInputs() {
+      const url = getSavedSupabaseUrl();
+      document.getElementById('banner-sb-url').value = url === DEFAULT_SUPABASE_URL ? '' : url;
+      document.getElementById('modal-sb-url').value = url;
+      document.getElementById('modal-sb-key').value = SUPABASE_PUBLISHABLE_KEY;
+    }
+
+    function updateSupabaseBanner(connected, message) {
+      const dot = document.getElementById('sb-status-dot');
+      const text = document.getElementById('sb-status-text');
+      const banner = document.getElementById('supabase-banner');
+      if (connected) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+        banner.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-950';
+        text.textContent = message || 'متصل بـ Supabase مباشرة — البيانات تُحفظ سحابياً.';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+        banner.className = 'bg-amber-50 border-b border-amber-200 text-amber-950';
+        text.textContent = message || 'وضع العرض المحلي (Local Demo) — الصق Project URL من Supabase لتفعيل الربط السحابي:';
+      }
+    }
+
+    function openSupabaseModal() {
+      syncSupabaseInputs();
+      const m = document.getElementById('supabase-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSupabaseModal() {
+      const m = document.getElementById('supabase-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function applySupabaseUrl(rawUrl, testConnection = false) {
+      const cleaned = (rawUrl || '').trim().replace(/\/+$/, '');
+      if (!isValidSupabaseUrl(cleaned)) {
+        showToast('أدخل رابط مشروع صحيح مثل: https://xxxxx.supabase.co', 'warning');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.url, cleaned);
+      syncSupabaseInputs();
+      await initSupabase(testConnection);
+    }
+
+    function saveSupabaseFromBanner() {
+      applySupabaseUrl(document.getElementById('banner-sb-url').value, true);
+    }
+
+    function saveSupabaseFromModal() {
+      applySupabaseUrl(document.getElementById('modal-sb-url').value, true);
+      closeSupabaseModal();
+    }
+
+    async function initSupabase(showFeedback = false) {
+      const url = getSavedSupabaseUrl();
+      if (!isValidSupabaseUrl(url) || !window.supabase) {
+        isSupabaseConnected = false;
+        supabaseClient = null;
+        updateSupabaseBanner(false);
+        loadFromDemo();
+        return;
+      }
+
+      try {
+        supabaseClient = window.supabase.createClient(url, SUPABASE_PUBLISHABLE_KEY);
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        currentUser = sessionData?.session?.user || null;
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          updateAuthHeader();
+          if (currentUser) loadUserProfileFromSupabase();
+        });
+
+        // Test catalog read
+        const { data: courseRows, error: cErr } = await supabaseClient.from('courses').select('*').order('created_at', { ascending: false });
+        if (cErr) throw cErr;
+
+        const { data: lessonRows } = await supabaseClient.from('lessons').select('*').order('sort_order', { ascending: true });
+        const { data: codeRows } = await supabaseClient.from('activation_codes').select('*').order('created_at', { ascending: false });
+        const { data: quizRows } = await supabaseClient.from('quiz_questions').select('*').order('created_at', { ascending: true });
+
+        courses = (courseRows || []).map(c => ({
+          id: c.id,
+          title: c.title,
+          subject: c.subject,
+          instructor: c.instructor,
+          price: c.price,
+          description: c.description,
+          thumbnail: c.thumbnail,
+          lessons: (lessonRows || []).filter(l => l.course_id === c.id).map(l => ({
+            id: l.id,
+            unit: l.unit,
+            title: l.title,
+            videoUrl: l.video_url,
+            pdfUrl: l.pdf_url
+          }))
+        }));
+
+        activationCodes = (codeRows || []).map(cd => ({
+          id: cd.id,
+          code: cd.code,
+          courseId: cd.course_id,
+          used: !!cd.used
+        }));
+
+        quizQuestions = (quizRows || []).map(q => ({
+          id: q.id,
+          question: q.question,
+          options: Array.isArray(q.options) ? q.options : [],
+          correct: Number(q.correct || 0),
+          explanation: q.explanation || ''
+        }));
+
+        if (!activeCourseId && courses.length) activeCourseId = courses[0].id;
+        isSupabaseConnected = true;
+        updateSupabaseBanner(true, `متصل بـ Supabase (${new URL(url).hostname})`);
+        updateAuthHeader();
+        if (currentUser) await loadUserProfileFromSupabase();
+        refreshAllViews();
+        if (showFeedback) showToast('تم الاتصال بـ Supabase بنجاح!');
+      } catch (err) {
+        console.warn('Supabase fallback:', err.message);
+        isSupabaseConnected = false;
+        updateSupabaseBanner(false, 'تعذر قراءة الجداول من Supabase (شغّل SQL أولاً) — تم تفعيل الوضع المحلي.');
+        loadFromDemo();
+        if (showFeedback) showToast('تم حفظ الرابط، لكن الجداول لم تُنشأ بعد — راجع تبويب SQL.', 'warning');
+      }
+    }
+
+    function loadFromDemo() {
+      const db = loadDemoDb();
+      courses = db.courses || [];
+      activationCodes = db.activationCodes || [];
+      quizQuestions = db.quizQuestions || [];
+      userProfile = { role: 'student', ...(db.profile || {}) };
+      if (!activeCourseId && courses.length) activeCourseId = courses[0].id;
+      updateAuthHeader();
+      refreshAllViews();
+    }
+
+    async function loadUserProfileFromSupabase() {
+      if (!isSupabaseConnected || !currentUser) return;
+      const { data } = await supabaseClient.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      const { data: results } = await supabaseClient.from('quiz_results').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      userProfile = {
+        role: data?.role || 'student',
+        unlockedCourses: Array.isArray(data?.unlocked_courses) ? data.unlocked_courses : [],
+        completedLessons: Array.isArray(data?.completed_lessons) ? data.completed_lessons : [],
+        quizHistory: (results || []).map(r => ({ score: r.score, total: r.total, date: new Date(r.created_at).toLocaleDateString('ar-EG') }))
+      };
+      renderProfileView();
+      renderCoursesView();
+      renderHomeCourses();
+    }
+
+    // Auth UI & Actions
+    function updateAuthHeader() {
+      const loginBtn = document.getElementById('header-login-btn');
+      const userMenu = document.getElementById('header-user-menu');
+      const nameEl = document.getElementById('header-user-name');
+      const watermark = document.getElementById('player-watermark');
+
+      if (currentUser) {
+        const label = currentUser.user_metadata?.full_name || currentUser.email || 'طالب صاصا';
+        nameEl.textContent = label;
+        watermark.textContent = `${label} • منصة صاصا`;
+        loginBtn.classList.add('hidden');
+        userMenu.classList.remove('hidden');
+        userMenu.classList.add('flex');
+      } else {
+        watermark.textContent = 'طالب منصة صاصا • نسخة تجريبية';
+        loginBtn.classList.remove('hidden');
+        userMenu.classList.add('hidden');
+        userMenu.classList.remove('flex');
+      }
+    }
+
+    function openAuthModal(mode = 'login') {
+      if (!isSupabaseConnected) {
+        showToast('تسجيل الحسابات يتطلب ربط Project URL الخاص بـ Supabase أولاً.', 'info');
+        openSupabaseModal();
+        return;
+      }
+      switchAuthTab(mode);
+      const m = document.getElementById('auth-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const m = document.getElementById('auth-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', mode === 'login');
+      document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب';
+      document.getElementById('tab-login').className = mode === 'login' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm' : 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600';
+      document.getElementById('tab-signup').className = mode === 'signup' ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm' : 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const fullName = document.getElementById('auth-name').value.trim();
+      try {
+        if (authMode === 'login') {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          showToast('تم تسجيل الدخول بنجاح!');
+        } else {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+          if (error) throw error;
+          if (data.user) {
+            await supabaseClient.from('profiles').upsert({ id: data.user.id, full_name: fullName || email.split('@')[0], role: 'student' });
+          }
+          showToast('تم إنشاء الحساب بنجاح!');
+        }
+        closeAuthModal();
+      } catch (err) {
+        showToast(err.message || 'تعذر تسجيل الدخول.', 'error');
+      }
+    }
+
+    async function handleLogout() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentUser = null;
+      updateAuthHeader();
+      showToast('تم تسجيل الخروج.', 'info');
+    }
+
+    // Navigation
+    function navigateTo(view) {
+      document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = btn.dataset.nav === view
+          ? 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-indigo-50 text-indigo-700'
+          : 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.className = btn.dataset.nav === view
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold text-indigo-700 bg-indigo-50'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-bold text-slate-500';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshAllViews();
+    }
+
+    function refreshAllViews() {
+      document.getElementById('stat-home-courses').textContent = courses.length;
+      document.getElementById('stat-home-quizzes').textContent = quizQuestions.length;
+      renderHomeCourses();
+      renderCoursesView();
+      renderQuizView();
+      renderProfileView();
+      renderAdminView();
+    }
+
+    // Video & PDF Helpers
+    function buildVideoEmbedHtml(url) {
+      if (!url) return `<div class="text-white/70 text-sm">لا يوجد رابط فيديو لهذا الدرس</div>`;
+      const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+      if (yt) return `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${yt[1]}" frameborder="0" allowfullscreen></iframe>`;
+      const vm = url.match(/vimeo\.com\/(\d+)/);
+      if (vm) return `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vm[1]}" frameborder="0" allowfullscreen></iframe>`;
+      return `<video class="w-full h-full bg-black" controls src="${url}"></video>`;
+    }
+
+    function simulatePdfDownload() {
+      const course = courses.find(c => c.id === activeCourseId) || courses[0];
+      const lesson = (course?.lessons || []).find(l => l.id === activeLessonId);
+      const blob = new Blob([`ملزمة منصة صاصا\nالكورس: ${course?.title || ''}\nالدرس: ${lesson?.title || ''}\nالرابط المرفق: ${lesson?.pdfUrl || 'غير متوفر'}`], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Sasa-${(lesson?.title || 'Summary').replace(/\s+/g, '-')}.txt`;
+      a.click();
+      showToast('تم تجهيز وتحميل ملزمة الدرس!');
+    }
+
+    // Home Render
+    function renderHomeCourses() {
+      const grid = document.getElementById('home-courses-grid');
+      if (!courses.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500 text-sm font-bold">لا توجد كورسات حالياً — أضف كورساً أو اضغط "إضافة بيانات تجريبية" من لوحة الأدمن.</div>`;
+        return;
+      }
+      grid.innerHTML = courses.map(c => {
+        const unlocked = (userProfile.unlockedCourses || []).includes(c.id);
+        return `
+          <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-md transition flex flex-col">
+            <div class="h-40 bg-gradient-to-l from-indigo-700 to-emerald-600 relative flex items-center justify-center overflow-hidden">
+              ${c.thumbnail ? `<img src="${c.thumbnail}" alt="${c.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `<i class="fa-solid fa-book-open text-5xl text-white/40"></i>`}
+              <span class="absolute top-3 right-3 bg-white/90 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full">${c.subject || 'ثانوية عامة'}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <h3 class="font-black text-lg text-slate-900">${c.title}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${c.description || 'شرح مبسط وتدريبات شاملة على النظام الجديد'}</p>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mt-3 pt-3 border-t border-slate-100">
+                  <span><i class="fa-solid fa-video ml-1 text-indigo-500"></i> ${(c.lessons || []).length} دروس</span>
+                  <span class="text-emerald-700">${c.price || 'مجاني'}</span>
+                </div>
+              </div>
+              <button onclick="openCourse('${c.id}')" class="w-full py-2.5 rounded-xl font-bold text-sm transition ${unlocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                ${unlocked ? 'متابعة المذاكرة' : 'فتح الكورس'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCourse(id) { activeCourseId = id; activeLessonId = null; navigateTo('courses'); }
+
+    // Courses Player Render
+    function renderCoursesView() {
+      const empty = document.getElementById('courses-empty-state');
+      const layout = document.getElementById('courses-player-layout');
+      if (!courses.length) { empty.classList.remove('hidden'); layout.classList.add('hidden'); return; }
+      empty.classList.add('hidden');
+      layout.classList.remove('hidden');
+
+      document.getElementById('courses-tabs').innerHTML = courses.map(c => `
+        <button onclick="selectCourse('${c.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${c.id === activeCourseId ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${c.title}</button>
+      `).join('');
+
+      const course = courses.find(c => c.id === activeCourseId) || courses[0];
+      const lessons = course.lessons || [];
+      if (!activeLessonId && lessons.length) activeLessonId = lessons[0].id;
+
+      const unitsMap = {};
+      lessons.forEach(l => {
+        const u = l.unit || 'دروس الكورس';
+        if (!unitsMap[u]) unitsMap[u] = [];
+        unitsMap[u].push(l);
+      });
+
+      document.getElementById('units-accordion').innerHTML = Object.entries(unitsMap).map(([uName, uLessons]) => `
+        <div class="accordion-item open border border-slate-200 rounded-2xl overflow-hidden">
+          <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-4 py-3 bg-slate-50 flex items-center justify-between text-xs font-black text-slate-800">
+            <span>${uName}</span>
+            <i class="fa-solid fa-chevron-down accordion-chevron transition-transform"></i>
+          </button>
+          <div class="accordion-content">
+            <div class="p-2 space-y-1.5">
+              ${uLessons.map(l => {
+                const done = (userProfile.completedLessons || []).includes(l.id);
+                const active = l.id === activeLessonId;
+                return `
+                  <button onclick="selectLesson('${l.id}')" class="w-full text-right p-2.5 rounded-xl flex items-center gap-2 text-xs font-bold transition ${active ? 'bg-indigo-50 text-indigo-800 border border-indigo-200' : 'hover:bg-slate-50 text-slate-700'}">
+                    <i class="fa-solid ${done ? 'fa-circle-check text-emerald-500' : 'fa-circle-play text-indigo-500'}"></i>
+                    <span class="truncate">${l.title}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-400 text-center py-4">لا توجد دروس في هذا الكورس بعد.</div>`;
+
+      const doneCount = lessons.filter(l => (userProfile.completedLessons || []).includes(l.id)).length;
+      const pct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
+      document.getElementById('course-progress-badge').textContent = `${pct}% مكتمل`;
+      document.getElementById('course-progress-bar').style.width = `${pct}%`;
+
+      const current = lessons.find(l => l.id === activeLessonId);
+      const embedWrap = document.getElementById('video-embed-wrap');
+      const pdfBtn = document.getElementById('lesson-pdf-btn');
+      const completeBtn = document.getElementById('mark-complete-btn');
+
+      if (current) {
+        document.getElementById('lesson-unit-badge').textContent = current.unit || 'درس';
+        document.getElementById('lesson-title-display').textContent = current.title;
+        embedWrap.innerHTML = buildVideoEmbedHtml(current.videoUrl);
+        pdfBtn.classList.toggle('hidden', !current.pdfUrl);
+        const isDone = (userProfile.completedLessons || []).includes(current.id);
+        completeBtn.className = isDone
+          ? 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white'
+          : 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white';
+        completeBtn.innerHTML = isDone ? '<i class="fa-solid fa-circle-check"></i> مكتمل ✓' : '<i class="fa-regular fa-circle-check"></i> تحديد كمكتمل';
+      } else {
+        document.getElementById('lesson-title-display').textContent = course.title;
+        embedWrap.innerHTML = `<div class="text-white/70 text-sm p-6 text-center">أضف دروساً لهذا الكورس من لوحة الأدمن.</div>`;
+        pdfBtn.classList.add('hidden');
+      }
+    }
+
+    function selectCourse(id) { activeCourseId = id; activeLessonId = null; renderCoursesView(); }
+    function selectLesson(id) { activeLessonId = id; renderCoursesView(); }
+
+    async function toggleCurrentLessonComplete() {
+      if (!activeLessonId) return;
+      const list = [...(userProfile.completedLessons || [])];
+      const idx = list.indexOf(activeLessonId);
+      if (idx === -1) list.push(activeLessonId); else list.splice(idx, 1);
+      userProfile.completedLessons = list;
+
+      if (isSupabaseConnected && currentUser) {
+        await supabaseClient.from('profiles').upsert({ id: currentUser.id, completed_lessons: list });
+      } else {
+        const db = loadDemoDb();
+        db.profile = { ...(db.profile || {}), completedLessons: list };
+        saveDemoDb(db);
+      }
+      renderCoursesView();
+      renderProfileView();
+      showToast(idx === -1 ? 'تم تسجيل الدرس كمكتمل!' : 'تم إلغاء التحديد.', 'success');
+    }
+
+    // Quiz Engine
+    function renderQuizView() {
+      const empty = document.getElementById('quiz-empty-state');
+      const card = document.getElementById('quiz-active-card');
+      if (!quizQuestions.length) { empty.classList.remove('hidden'); card.classList.add('hidden'); return; }
+      empty.classList.add('hidden');
+      if (document.getElementById('quiz-result-card').classList.contains('hidden')) card.classList.remove('hidden');
+      if (quizAnswers.length !== quizQuestions.length) { quizAnswers = new Array(quizQuestions.length).fill(null); currentQuizIdx = 0; }
+
+      const q = quizQuestions[currentQuizIdx];
+      document.getElementById('quiz-progress-label').textContent = `سؤال ${currentQuizIdx + 1} من ${quizQuestions.length}`;
+      document.getElementById('quiz-question-text').textContent = q.question;
+      document.getElementById('quiz-dots').innerHTML = quizQuestions.map((_, i) => `
+        <button onclick="jumpQuiz(${i})" class="w-8 h-8 rounded-lg text-xs font-bold ${i === currentQuizIdx ? 'bg-indigo-600 text-white' : (quizAnswers[i] !== null ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600')}">${i + 1}</button>
+      `).join('');
+      document.getElementById('quiz-options-container').innerHTML = (q.options || []).map((opt, idx) => `
+        <button onclick="pickOption(${idx})" class="w-full text-right p-4 rounded-2xl border-2 font-bold text-sm flex items-center gap-3 transition ${quizAnswers[currentQuizIdx] === idx ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-200 hover:border-indigo-300'}">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs ${quizAnswers[currentQuizIdx] === idx ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}">${['أ','ب','ج','د'][idx]}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+      document.getElementById('quiz-prev-btn').disabled = currentQuizIdx === 0;
+      const last = currentQuizIdx === quizQuestions.length - 1;
+      document.getElementById('quiz-next-btn').classList.toggle('hidden', last);
+      document.getElementById('quiz-submit-btn').classList.toggle('hidden', !last);
+    }
+
+    function jumpQuiz(i) { currentQuizIdx = i; renderQuizView(); }
+    function pickOption(i) { quizAnswers[currentQuizIdx] = i; renderQuizView(); }
+    function prevQuestion() { if (currentQuizIdx > 0) { currentQuizIdx--; renderQuizView(); } }
+    function nextQuestion() { if (currentQuizIdx < quizQuestions.length - 1) { currentQuizIdx++; renderQuizView(); } }
+    function restartQuiz() {
+      quizAnswers = new Array(quizQuestions.length).fill(null);
+      currentQuizIdx = 0;
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-active-card').classList.remove('hidden');
+      renderQuizView();
+    }
+
+    async function submitQuiz() {
+      let score = 0;
+      quizQuestions.forEach((q, i) => { if (quizAnswers[i] === Number(q.correct)) score++; });
+      document.getElementById('quiz-active-card').classList.add('hidden');
+      document.getElementById('quiz-result-card').classList.remove('hidden');
+      document.getElementById('result-score').textContent = score;
+      document.getElementById('result-total').textContent = quizQuestions.length;
+      document.getElementById('quiz-review-list').innerHTML = quizQuestions.map((q, i) => {
+        const ok = quizAnswers[i] === Number(q.correct);
+        return `
+          <div class="p-4 rounded-2xl border ${ok ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/50'}">
+            <div class="font-bold text-sm text-slate-900 mb-1">${i + 1}. ${q.question}</div>
+            <div class="text-xs font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">إجابتك: ${quizAnswers[i] !== null ? q.options[quizAnswers[i]] : 'لم تُحل'}</div>
+            ${!ok ? `<div class="text-xs font-bold text-emerald-700">الإجابة الصحيحة: ${q.options[q.correct]}</div>` : ''}
+            ${q.explanation ? `<div class="text-xs text-slate-600 mt-1.5 bg-white p-2 rounded-lg border border-slate-100">${q.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const entry = { score, total: quizQuestions.length, date: new Date().toLocaleDateString('ar-EG') };
+      userProfile.quizHistory = [entry, ...(userProfile.quizHistory || [])];
+
+      if (isSupabaseConnected && currentUser) {
+        await supabaseClient.from('quiz_results').insert({ user_id: currentUser.id, score, total: quizQuestions.length });
+      } else {
+        const db = loadDemoDb();
+        db.profile = { ...(db.profile || {}), quizHistory: userProfile.quizHistory };
+        saveDemoDb(db);
+      }
+      renderProfileView();
+      showToast(`تم التصحيح! نتيجتك ${score} من ${quizQuestions.length}`);
+    }
+
+    // Code Redemption
+    async function redeemActivationCode() {
+      const input = document.getElementById('redeem-code-input');
+      const codeStr = input.value.trim().toUpperCase();
+      if (!codeStr) return showToast('أدخل كود التفعيل أولاً.', 'warning');
+
+      const found = activationCodes.find(c => c.code.toUpperCase() === codeStr);
+      if (!found) return showToast('الكود غير صحيح!', 'error');
+      if (found.used) return showToast('هذا الكود تم استخدامه من قبل.', 'error');
+
+      found.used = true;
+      userProfile.unlockedCourses = Array.from(new Set([...(userProfile.unlockedCourses || []), found.courseId]));
+
+      if (isSupabaseConnected) {
+        await supabaseClient.from('activation_codes').update({ used: true, used_by: currentUser?.id || null, used_at: new Date().toISOString() }).eq('id', found.id);
+        if (currentUser) {
+          await supabaseClient.from('profiles').upsert({ id: currentUser.id, unlocked_courses: userProfile.unlockedCourses });
+        }
+      } else {
+        const db = loadDemoDb();
+        db.activationCodes = activationCodes;
+        db.profile = { ...(db.profile || {}), unlockedCourses: userProfile.unlockedCourses };
+        saveDemoDb(db);
+      }
+
+      input.value = '';
+      refreshAllViews();
+      showToast('مبروك! تم تفعيل الكورس بنجاح.');
+    }
+
+    // Profile Render
+    function renderProfileView() {
+      document.getElementById('profile-name').textContent = currentUser?.user_metadata?.full_name || currentUser?.email || 'طالب منصة صاصا';
+      document.getElementById('profile-email').textContent = currentUser?.email || (isSupabaseConnected ? 'سجّل دخولك للحفظ الدائم' : 'وضع العرض المحلي');
+      document.getElementById('profile-unlocked-count').textContent = (userProfile.unlockedCourses || []).length;
+      document.getElementById('profile-completed-count').textContent = (userProfile.completedLessons || []).length;
+      document.getElementById('profile-quiz-count').textContent = (userProfile.quizHistory || []).length;
+
+      document.getElementById('profile-unlocked-list').innerHTML = (userProfile.unlockedCourses || []).map(cid => {
+        const c = courses.find(x => x.id === cid);
+        return c ? `<div class="p-3 bg-slate-50 rounded-xl flex items-center justify-between text-sm font-bold"><span>${c.title}</span><button onclick="openCourse('${c.id}')" class="text-xs text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg">دخول</button></div>` : '';
+      }).join('') || `<div class="text-xs text-slate-400">لم يتم تفعيل أي كورس بعد.</div>`;
+
+      document.getElementById('profile-quiz-history').innerHTML = (userProfile.quizHistory || []).map(h => `
+        <div class="p-3 bg-slate-50 rounded-xl flex items-center justify-between text-sm font-bold">
+          <span class="text-slate-700">${h.date}</span>
+          <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-xs">${h.score} / ${h.total}</span>
+        </div>
+      `).join('') || `<div class="text-xs text-slate-400">لا توجد امتحانات محلولة بعد.</div>`;
+    }
+
+    // Admin Panel
+    function toggleAdminUnlock() {
+      adminUnlocked = !adminUnlocked;
+      localStorage.setItem(STORAGE_KEYS.adminUnlocked, String(adminUnlocked));
+      const btn = document.getElementById('admin-unlock-btn');
+      btn.innerHTML = adminUnlocked ? '<i class="fa-solid fa-lock-open ml-1"></i> وضع الأدمن: مفعّل' : '<i class="fa-solid fa-lock ml-1"></i> وضع الأدمن: مقفول';
+      showToast(adminUnlocked ? 'تم تفعيل وضع الأدمن.' : 'تم قفل وضع الأدمن.', 'info');
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        b.className = b.dataset.admintab === tab
+          ? 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white'
+          : 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200';
+      });
+    }
+
+    function renderAdminView() {
+      document.getElementById('admin-stat-courses').textContent = courses.length;
+      document.getElementById('admin-stat-quizzes').textContent = quizQuestions.length;
+      document.getElementById('admin-stat-codes-avail').textContent = activationCodes.filter(c => !c.used).length;
+      document.getElementById('admin-stat-codes-used').textContent = activationCodes.filter(c => c.used).length;
+
+      const opts = courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+      document.getElementById('adm-l-course').innerHTML = opts || `<option value="">أضف كورساً أولاً</option>`;
+      document.getElementById('adm-code-course').innerHTML = opts || `<option value="">أضف كورساً أولاً</option>`;
+
+      document.getElementById('admin-courses-list').innerHTML = courses.map(c => `
+        <div class="border border-slate-200 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-black text-slate-900 text-sm">${c.title}</div>
+              <div class="text-xs text-slate-500">${c.subject || ''} • ${c.price || ''} • ${(c.lessons || []).length} دروس</div>
+            </div>
+            <button onclick="adminDeleteCourse('${c.id}')" class="text-xs text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg font-bold">حذف</button>
+          </div>
+          ${(c.lessons || []).length ? `<div class="pt-2 border-t border-slate-100 space-y-1">
+            ${c.lessons.map(l => `
+              <div class="flex items-center justify-between text-xs bg-slate-50 px-3 py-1.5 rounded-lg">
+                <span><b>${l.unit}:</b> ${l.title}</span>
+                <button onclick="adminDeleteLesson('${c.id}','${l.id}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            `).join('')}
+          </div>` : ''}
+        </div>
+      `).join('') || `<div class="text-sm text-slate-400 text-center py-6">لا توجد كورسات بعد.</div>`;
+
+      document.getElementById('admin-codes-list').innerHTML = activationCodes.map(c => {
+        const course = courses.find(x => x.id === c.courseId);
+        return `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div>
+              <div class="font-black text-indigo-800 tracking-wider" dir="ltr">${c.code}</div>
+              <div class="text-slate-500">${course ? course.title : 'كورس'}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full font-bold ${c.used ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">${c.used ? 'مستخدم' : 'متاح'}</span>
+              <button onclick="copyText('${c.code}', 'تم نسخ الكود: ${c.code}')" class="bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-indigo-50 text-indigo-700 font-bold">نسخ</button>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="text-sm text-slate-400 text-center py-6">لم يتم توليد أكواد بعد.</div>`;
+
+      document.getElementById('admin-quiz-list').innerHTML = quizQuestions.map((q, i) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+          <div class="text-xs">
+            <div class="font-bold text-slate-900">${i + 1}. ${q.question}</div>
+            <div class="text-emerald-700 font-semibold mt-1">الإجابة الصحيحة: ${(q.options || [])[q.correct]}</div>
+          </div>
+          <button onclick="adminDeleteQuestion('${q.id}')" class="text-red-500 hover:text-red-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      `).join('') || `<div class="text-sm text-slate-400 text-center py-6">لا توجد أسئلة بعد.</div>`;
+    }
+
+    async function adminAddCourse(e) {
+      e.preventDefault();
+      if (!adminUnlocked) return showToast('فعّل وضع الأدمن أولاً.', 'warning');
+      const payload = {
+        title: document.getElementById('adm-c-title').value.trim(),
+        subject: document.getElementById('adm-c-subject').value.trim(),
+        price: document.getElementById('adm-c-price').value.trim(),
+        instructor: document.getElementById('adm-c-instructor').value.trim(),
+        thumbnail: document.getElementById('adm-c-thumb').value.trim(),
+        description: document.getElementById('adm-c-desc').value.trim()
+      };
+      if (isSupabaseConnected) {
+        const { data, error } = await supabaseClient.from('courses').insert(payload).select().single();
+        if (error) return showToast(error.message, 'error');
+        courses.unshift({ ...data, lessons: [] });
+      } else {
+        courses.unshift({ id: 'c_' + Date.now(), ...payload, lessons: [] });
+        const db = loadDemoDb(); db.courses = courses; saveDemoDb(db);
+      }
+      e.target.reset();
+      refreshAllViews();
+      showToast('تم إضافة الكورس بنجاح!');
+    }
+
+    async function adminDeleteCourse(id) {
+      const ok = await showConfirm('حذف الكورس', 'هل أنت متأكد من حذف هذا الكورس نهائياً؟');
+      if (!ok) return;
+      if (isSupabaseConnected) await supabaseClient.from('courses').delete().eq('id', id);
+      courses = courses.filter(c => c.id !== id);
+      if (!isSupabaseConnected) { const db = loadDemoDb(); db.courses = courses; saveDemoDb(db); }
+      refreshAllViews();
+      showToast('تم حذف الكورس.', 'info');
+    }
+
+    async function adminAddLesson(e) {
+      e.preventDefault();
+      const cid = document.getElementById('adm-l-course').value;
+      const course = courses.find(c => c.id === cid);
+      if (!course) return showToast('اختر كورساً صحيحاً.', 'warning');
+      const lesson = {
+        unit: document.getElementById('adm-l-unit').value.trim(),
+        title: document.getElementById('adm-l-title').value.trim(),
+        videoUrl: document.getElementById('adm-l-video').value.trim(),
+        pdfUrl: document.getElementById('adm-l-pdf').value.trim()
+      };
+      if (isSupabaseConnected) {
+        const { data, error } = await supabaseClient.from('lessons').insert({
+          course_id: cid, unit: lesson.unit, title: lesson.title, video_url: lesson.videoUrl, pdf_url: lesson.pdfUrl, sort_order: (course.lessons || []).length
+        }).select().single();
+        if (error) return showToast(error.message, 'error');
+        course.lessons = [...(course.lessons || []), { id: data.id, unit: data.unit, title: data.title, videoUrl: data.video_url, pdfUrl: data.pdf_url }];
+      } else {
+        course.lessons = [...(course.lessons || []), { id: 'l_' + Date.now(), ...lesson }];
+        const db = loadDemoDb(); db.courses = courses; saveDemoDb(db);
+      }
+      e.target.reset();
+      refreshAllViews();
+      showToast('تم إضافة الدرس بنجاح!');
+    }
+
+    async function adminDeleteLesson(cid, lid) {
+      const course = courses.find(c => c.id === cid);
+      if (!course) return;
+      if (isSupabaseConnected) await supabaseClient.from('lessons').delete().eq('id', lid);
+      course.lessons = (course.lessons || []).filter(l => l.id !== lid);
+      if (!isSupabaseConnected) { const db = loadDemoDb(); db.courses = courses; saveDemoDb(db); }
+      refreshAllViews();
+      showToast('تم حذف الدرس.', 'info');
+    }
+
+    async function adminGenerateCodes(e) {
+      e.preventDefault();
+      const cid = document.getElementById('adm-code-course').value;
+      const qty = Math.min(20, Math.max(1, parseInt(document.getElementById('adm-code-qty').value) || 1));
+      if (!cid) return showToast('اختر كورساً أولاً.', 'warning');
+      const rand4 = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+      const created = Array.from({ length: qty }, () => ({ code: `SASA-${rand4()}-${rand4()}`, courseId: cid, used: false }));
+
+      if (isSupabaseConnected) {
+        const { data, error } = await supabaseClient.from('activation_codes').insert(created.map(x => ({ code: x.code, course_id: x.courseId, used: false }))).select();
+        if (error) return showToast(error.message, 'error');
+        activationCodes = [...(data || []).map(d => ({ id: d.id, code: d.code, courseId: d.course_id, used: false })), ...activationCodes];
+      } else {
+        activationCodes = [...created.map((x, i) => ({ id: 'code_' + Date.now() + '_' + i, ...x })), ...activationCodes];
+        const db = loadDemoDb(); db.activationCodes = activationCodes; saveDemoDb(db);
+      }
+      refreshAllViews();
+      showToast(`تم توليد ${qty} كود تفعيل بنجاح!`);
+    }
+
+    async function adminAddQuestion(e) {
+      e.preventDefault();
+      const q = {
+        question: document.getElementById('adm-q-text').value.trim(),
+        options: [
+          document.getElementById('adm-q-opt0').value.trim(),
+          document.getElementById('adm-q-opt1').value.trim(),
+          document.getElementById('adm-q-opt2').value.trim(),
+          document.getElementById('adm-q-opt3').value.trim()
+        ],
+        correct: parseInt(document.getElementById('adm-q-correct').value),
+        explanation: document.getElementById('adm-q-exp').value.trim()
+      };
+      if (isSupabaseConnected) {
+        const { data, error } = await supabaseClient.from('quiz_questions').insert(q).select().single();
+        if (error) return showToast(error.message, 'error');
+        quizQuestions.push(data);
+      } else {
+        quizQuestions.push({ id: 'q_' + Date.now(), ...q });
+        const db = loadDemoDb(); db.quizQuestions = quizQuestions; saveDemoDb(db);
+      }
+      e.target.reset();
+      refreshAllViews();
+      showToast('تم إضافة السؤال بنجاح!');
+    }
+
+    async function adminDeleteQuestion(id) {
+      if (isSupabaseConnected) await supabaseClient.from('quiz_questions').delete().eq('id', id);
+      quizQuestions = quizQuestions.filter(q => q.id !== id);
+      if (!isSupabaseConnected) { const db = loadDemoDb(); db.quizQuestions = quizQuestions; saveDemoDb(db); }
+      refreshAllViews();
+      showToast('تم حذف السؤال.', 'info');
+    }
+
+    async function seedSampleData() {
+      const demo = getDefaultDemoData();
+      if (isSupabaseConnected) {
+        const { data: cRow, error } = await supabaseClient.from('courses').insert({
+          title: demo.courses[0].title,
+          subject: demo.courses[0].subject,
+          instructor: demo.courses[0].instructor,
+          price: demo.courses[0].price,
+          description: demo.courses[0].description
+        }).select().single();
+        if (error) return showToast(error.message, 'error');
+        await supabaseClient.from('lessons').insert({
+          course_id: cRow.id, unit: 'الوحدة الأولى: النحو', title: 'همزة القطع وألف الوصل', video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', pdf_url: 'https://example.com/hamza.pdf', sort_order: 0
+        });
+        await supabaseClient.from('activation_codes').insert({ code: 'SASA-2027', course_id: cRow.id, used: false });
+        await supabaseClient.from('quiz_questions').insert(demo.quizQuestions.map(q => ({ question: q.question, options: q.options, correct: q.correct, explanation: q.explanation })));
+        await initSupabase(false);
+      } else {
+        saveDemoDb(demo);
+        loadFromDemo();
+      }
+      showToast('تمت إضافة البيانات التجريبية بنجاح!');
+    }
+
+    // Boot
+    syncSupabaseInputs();
+    navigateTo('home');
+    initSupabase(false);
+  </script>
+</body>
+</html>
